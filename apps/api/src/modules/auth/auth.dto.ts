@@ -17,6 +17,21 @@ export class LoginRequest {
   password!: string
 }
 
+export class RegisterRequest extends LoginRequest {
+  @ApiProperty({ maxLength: 100 })
+  @Transform(({ value }: { value: unknown }) => typeof value === 'string' ? value.trim() : value)
+  @IsString()
+  @MinLength(1)
+  @MaxLength(100)
+  displayName!: string
+
+  @ApiProperty({ format: 'password', writeOnly: true, minLength: MIN_PASSWORD_LENGTH, maxLength: MAX_PASSWORD_LENGTH })
+  @IsString()
+  @MinLength(MIN_PASSWORD_LENGTH)
+  @MaxLength(MAX_PASSWORD_LENGTH)
+  declare password: string
+}
+
 export class LoginResponse {
   @ApiProperty()
   accessToken!: string

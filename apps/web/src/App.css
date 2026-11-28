@@ -125,6 +125,11 @@
   font-weight: 640;
 }
 
+.hub-field-hint {
+  color: var(--hub-muted);
+  font-size: 13px;
+}
+
 .hub-input-wrap {
   position: relative;
   display: flex;
@@ -198,9 +203,16 @@
   line-height: 1.5;
 }
 
-.hub-login-footer strong {
-  color: var(--hub-ink);
+.hub-login-switch {
+  color: var(--hub-green);
   font-weight: 620;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.hub-login-switch:disabled {
+  cursor: default;
 }
 
 .hub-login-visual {

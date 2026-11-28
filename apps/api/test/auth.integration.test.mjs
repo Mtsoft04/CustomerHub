@@ -98,6 +98,48 @@ test('authentication and workspace isolation against PostgreSQL', { skip: !enabl
             assert.deepEqual(profile.body, { id: owner.id, email: ownerEmail, displayName: 'Test owner', avatarUrl: null })
           })
 
+          await context.test('self-registration creates one private workspace and cannot claim existing accounts', async () => {
+            const register = (body) => request('/auth/register', { method: 'POST', body })
+            const input = { email: `  NEW-${suffix}@Example.com `, displayName: '  Nguyễn An  ', password }
+            assert.equal((await register({ ...input, password: 'too-short' })).status, 400)
+            assert.equal((await register({ ...input, workspaceId: workspace.id, role: 'OWNER' })).status, 400)
+            assert.equal((await register({ ...input, email: ownerEmail.toUpperCase() })).status, 409)
+
+            const first = await register(input)
+            assert.equal(first.status, 201)
+            assert.equal(first.headers.get('cache-control'), 'no-store')
+            assert.equal(first.body.mustChangePassword, false)
+            const token = first.body.accessToken
+            const profile = (await protectedGet('/auth/me', token)).body
+            assert.equal(profile.email, input.email.trim().toLowerCase())
+            assert.equal(profile.displayName, 'Nguyễn An')
+
+            const second = await register({ ...input, email: `other-${suffix}@example.com` })
+            assert.equal(second.status, 201)
+            const secondToken = second.body.accessToken
+            const firstList = (await protectedGet('/workspaces', token)).body.items
+            const secondList = (await protectedGet('/workspaces', secondToken)).body.items
+            assert.equal(firstList.length, 1)
+            assert.equal(secondList.length, 1)
+            assert.equal(firstList[0].role, 'OWNER')
+            assert.equal(secondList[0].role, 'OWNER')
+            assert.equal(firstList[0].name, profile.displayName)
+            const firstPath = `/workspaces/${firstList[0].id}`
+            const secondPath = `/workspaces/${secondList[0].id}`
+            assert.equal((await protectedGet(firstPath + '/administration', token)).status, 200)
+            assert.equal((await protectedGet(firstPath, secondToken)).status, 404)
+            assert.equal((await protectedGet(secondPath, token)).status, 404)
+            assert.equal((await protectedGet(`/workspaces/${workspace.id}`, token)).status, 404)
+            assert.equal((await protectedGet(firstPath, ownerToken)).status, 404)
+            const stored = await tx.user.findUniqueOrThrow({ where: { id: profile.id } })
+            assert.match(stored.passwordHash, /^scrypt-v1\$/)
+            assert.equal(await tx.securityEvent.count({ where: { actorId: profile.id, action: 'ACCOUNT_REGISTERED' } }), 1)
+            const organizations = await tx.workspace.findMany({ where: { id: { in: [firstList[0].id, secondList[0].id] } } })
+            assert.equal(new Set(organizations.map(({ organizationId }) => organizationId)).size, 2)
+            assert.equal((await register({ ...input, email: profile.email.toUpperCase() })).status, 409)
+            assert.equal(await tx.workspaceMember.count({ where: { userId: profile.id } }), 1)
+          })
+
           await context.test('scopes workspace IDs, member lists and pagination to active membership', async () => {
             const listing = await protectedGet('/workspaces', ownerToken)
             assert.equal(listing.status, 200)
@@ -1213,6 +1255,8 @@ test('authentication and workspace isolation against PostgreSQL', { skip: !enabl
             const secondLogin = await auth.login(email, newPassword)
             assert.equal(newLogin.mustChangePassword, false)
             assert.equal((await protectedGet(base, newLogin.accessToken)).status, 200)
+            const provisioned = await protectedGet('/workspaces', newLogin.accessToken)
+            assert.deepEqual(provisioned.body.items.map(({ id, role }) => ({ id, role })), [{ id: workspace.id, role: 'MEMBER' }])
             const personalSessions = (await protectedGet('/account/sessions', newLogin.accessToken)).body.items
             const other = personalSessions.find((row) => row.active && !row.current)
             assert.ok(other)

@@ -49,7 +49,8 @@ const auditLabels: Record<string, string> = {
   SIGN_IN: 'Đăng nhập', SIGN_OUT: 'Đăng xuất', SESSION_REVOKED: 'Thu hồi phiên', PASSWORD_CHANGED: 'Đổi mật khẩu',
   ORGANIZATION_CREATED: 'Tạo tổ chức', ORGANIZATION_UPDATED: 'Cập nhật tổ chức', WORKSPACE_CREATED: 'Tạo workspace',
   WORKSPACE_UPDATED: 'Cập nhật workspace', SETTINGS_UPDATED: 'Lưu cấu hình', MEMBER_ADDED: 'Thêm thành viên',
-  ACCOUNT_PROVISIONED: 'Tạo tài khoản', MEMBER_UPDATED: 'Cập nhật thành viên', ROLE_POLICY_UPDATED: 'Cập nhật quyền',
+  ACCOUNT_REGISTERED: 'Đăng ký tài khoản', ACCOUNT_PROVISIONED: 'Tạo tài khoản', MEMBER_UPDATED: 'Cập nhật thành viên',
+  ROLE_POLICY_UPDATED: 'Cập nhật quyền',
   AI_ASSISTANT: 'Dùng trợ lý AI', API_KEY_CREATED: 'Tạo API key', API_KEY_REVOKED: 'Thu hồi API key',
 }
 

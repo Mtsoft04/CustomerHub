@@ -1,17 +1,28 @@
 import { Body, Controller, Get, Header, HttpCode, Post, UseGuards } from '@nestjs/common'
 import {
-  ApiBearerAuth, ApiNoContentResponse, ApiOkResponse, ApiTags,
+  ApiBearerAuth, ApiConflictResponse, ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiTags,
   ApiTooManyRequestsResponse, ApiUnauthorizedResponse,
 } from '@nestjs/swagger'
 import { ThrottlerGuard } from '@nestjs/throttler'
 import { AllowPasswordSetup, CurrentSession, PublicRoute, type AuthenticatedSession } from './auth.context.js'
-import { AuthProfile, ChangePasswordRequest, LoginRequest, LoginResponse } from './auth.dto.js'
+import { AuthProfile, ChangePasswordRequest, LoginRequest, LoginResponse, RegisterRequest } from './auth.dto.js'
 import { AuthService } from './auth.service.js'
 
 @ApiTags('Authentication')
 @Controller('auth')
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
+
+  @Post('register')
+  @PublicRoute()
+  @UseGuards(ThrottlerGuard)
+  @Header('Cache-Control', 'no-store')
+  @ApiCreatedResponse({ type: LoginResponse })
+  @ApiConflictResponse({ description: 'Registration could not be completed for this email' })
+  @ApiTooManyRequestsResponse({ description: 'Registration rate limit exceeded' })
+  register(@Body() input: RegisterRequest): Promise<LoginResponse> {
+    return this.auth.register(input)
+  }
 
   @Post('login')
   @PublicRoute()

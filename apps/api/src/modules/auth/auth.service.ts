@@ -1,9 +1,11 @@
-import { createHash, randomBytes } from 'node:crypto'
-import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
+import { BadRequestException, ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common'
 import { PrismaService } from '../../database/prisma.service.js'
-import { UserStatus } from '../../generated/prisma/enums.js'
+import { Prisma } from '../../generated/prisma/client.js'
+import { UserStatus, WorkspaceRole } from '../../generated/prisma/enums.js'
 import { findAccount } from './account.js'
 import type { AuthenticatedSession } from './auth.context.js'
+import type { RegisterRequest } from './auth.dto.js'
 import { hashPassword, verifyPassword } from './password.js'
 
 const sessionLifetimeMs = 8 * 60 * 60 * 1000
@@ -16,6 +18,44 @@ export function hashToken(token: string): string {
 export class AuthService {
   constructor(private readonly prisma: PrismaService) {}
 
+  async register(input: RegisterRequest) {
+    const displayName = input.displayName.trim()
+    const email = input.email.trim().toLowerCase()
+    if (!displayName || displayName.includes('\0') || !input.password.trim()) throw new BadRequestException()
+
+    const existing = await this.prisma.client.user.findFirst({
+      where: { email: { equals: email, mode: 'insensitive' } }, select: { id: true },
+    })
+    if (existing) throw new ConflictException()
+
+    const passwordHash = await hashPassword(input.password)
+    return this.prisma.transaction(async (tx) => {
+      const account = await tx.user.create({
+        data: { email, displayName, passwordHash },
+        select: { id: true, authVersion: true, mustChangePassword: true },
+      })
+      const organization = await tx.organization.create({
+        data: { name: displayName, slug: randomUUID() }, select: { id: true },
+      })
+      const workspace = await tx.workspace.create({
+        data: {
+          name: displayName, slug: 'personal', organizationId: organization.id,
+          members: { create: { userId: account.id, role: WorkspaceRole.OWNER } },
+        },
+        select: { id: true },
+      })
+      await tx.securityEvent.create({
+        data: { actorId: account.id, workspaceId: workspace.id, action: 'ACCOUNT_REGISTERED', targetId: account.id },
+      })
+      return this.createSession(tx, account)
+    }).catch((error: unknown) => {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && ['P2002', 'P2034'].includes(error.code)) {
+        throw new ConflictException()
+      }
+      throw error
+    })
+  }
+
   async login(email: string, password: string) {
     const account = await findAccount(this.prisma.client, email)
     const valid = await verifyPassword(password, account?.passwordHash ?? null)
@@ -23,15 +63,19 @@ export class AuthService {
       throw new UnauthorizedException()
     }
 
+    return this.prisma.transaction((tx) => this.createSession(tx, account))
+  }
+
+  private async createSession(
+    tx: Prisma.TransactionClient, account: { id: string; authVersion: number; mustChangePassword: boolean },
+  ) {
     const token = randomBytes(32).toString('base64url')
     const expiresAt = new Date(Date.now() + sessionLifetimeMs)
-    await this.prisma.transaction(async (tx) => {
-      const session = await tx.authSession.create({
-        data: { userId: account.id, authVersion: account.authVersion, tokenHash: hashToken(token), expiresAt },
-        select: { id: true },
-      })
-      await tx.securityEvent.create({ data: { actorId: account.id, action: 'SIGN_IN', targetId: session.id } })
+    const session = await tx.authSession.create({
+      data: { userId: account.id, authVersion: account.authVersion, tokenHash: hashToken(token), expiresAt },
+      select: { id: true },
     })
+    await tx.securityEvent.create({ data: { actorId: account.id, action: 'SIGN_IN', targetId: session.id } })
 
     return { accessToken: token, tokenType: 'Bearer' as const, expiresAt: expiresAt.toISOString(),
       mustChangePassword: account.mustChangePassword }
