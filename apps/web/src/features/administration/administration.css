@@ -1,0 +1,17 @@
+.hub-sidebar nav:has(.account-link) { display: flex; flex-wrap: wrap; gap: 4px; }
+.admin-page { display: grid; gap: 14px; max-width: 1040px; min-width: 0; }
+.admin-page > .hub-back, .admin-page > .hub-section-heading { margin-block: 0; }
+.admin-panel { padding: 16px; border: 1px solid var(--hub-line); background: var(--hub-surface); border-radius: 15px; min-width: 0; }
+.admin-panel > .hub-muted { margin-block: 6px 12px; }
+.admin-heading, .admin-actions, .admin-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.admin-heading, .admin-row { justify-content: space-between; }
+.admin-heading { margin-bottom: 10px; }
+.admin-heading h2 { font-size: 1.05rem; font-weight: 680; }
+.admin-row { padding: 12px 0; border-top: 1px solid var(--hub-line); overflow-wrap: anywhere; }
+.admin-row .admin-actions { margin-top: 4px; }
+.admin-properties { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 14px; }
+.admin-properties > div { padding: 10px; border: 1px solid var(--hub-line); border-radius: 9px; overflow-wrap: anywhere; }
+.admin-properties dt, .admin-event-detail { font-size: .84rem; }
+.admin-properties dd { font-weight: 620; }
+.admin-policy { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 6px; overflow-wrap: anywhere; }
+.admin-event-detail pre { white-space: pre-wrap; overflow-wrap: anywhere; }

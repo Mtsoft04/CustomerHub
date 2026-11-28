@@ -1,0 +1,27 @@
+.workflow-page {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.workflow-page > .crm-page-heading,
+.workflow-page > .hub-back { margin-bottom: 0; }
+.workflow-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid var(--hub-line);
+  overflow-wrap: anywhere;
+}
+.workflow-step {
+  display: grid;
+  gap: 8px;
+  padding: 8px 10px 12px;
+  min-width: 0;
+  border: 1px solid var(--hub-line);
+  border-radius: 9px;
+}
+.workflow-step legend { padding: 0 4px; }
+.workflow-step .crm-inline-actions { align-items: end; }

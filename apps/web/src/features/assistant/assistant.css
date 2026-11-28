@@ -1,0 +1,49 @@
+.assistant-page { display: grid; gap: 16px; max-width: 960px; min-width: 0; }
+.assistant-page > .hub-back, .assistant-heading .hub-section-heading { margin-block: 0; }
+.assistant-heading, .assistant-controls, .assistant-context, .assistant-report-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.assistant-examples { display: grid; gap: 8px; }
+.assistant-examples h2, .assistant-report h3 { font-weight: 650; }
+.assistant-examples > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.assistant-chat, .assistant-composer {
+  background: var(--hub-surface);
+  border: 1px solid var(--hub-line);
+  border-radius: 16px;
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.assistant-chat { gap: 24px; }
+.assistant-empty { display: flex; align-items: center; gap: 10px; color: var(--muted-foreground); padding: 8px; }
+.assistant-empty svg { flex-shrink: 0; }
+.assistant-turn { display: grid; gap: 12px; overflow-wrap: anywhere; min-width: 0; }
+.assistant-question { justify-self: end; max-width: min(100%, 680px); background: var(--hub-mint); border-radius: 12px; padding: 10px 14px; }
+.assistant-answer { display: grid; gap: 10px; min-width: 0; }
+.assistant-reply { font-weight: 620; }
+.assistant-caption, .assistant-facts dt, .assistant-customers p, .assistant-time time, .assistant-report-heading p {
+  color: var(--muted-foreground); font-size: .84rem;
+}
+.assistant-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; }
+.assistant-facts > div { padding: 7px 9px; border: 1px solid var(--hub-line); border-radius: 8px; }
+.assistant-facts dd { font-weight: 600; }
+.assistant-customers li, .assistant-time li { border-top: 1px solid var(--hub-line); padding: 8px 0; }
+.assistant-customers li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px; }
+.assistant-customers a { color: var(--hub-green); font-weight: 650; }
+.assistant-customers a:hover { text-decoration: underline; }
+.assistant-time strong { display: block; }
+.assistant-followup { padding-inline-start: 20px; list-style: disc; }
+.assistant-report { border: 1px solid var(--hub-line); border-radius: 10px; padding: 10px; min-width: 0; }
+.assistant-report-heading { margin-bottom: 8px; }
+.assistant-table { overflow: auto; }
+.assistant-table table { width: 100%; min-width: 280px; text-align: start; }
+.assistant-table th, .assistant-table td { text-align: start; padding: 6px 8px; border-bottom: 1px solid var(--hub-line); }
+.assistant-composer label { font-weight: 620; }
+.assistant-composer .assistant-option { display: flex; align-items: center; gap: 8px; font-size: .85rem; font-weight: 500; }
+.assistant-context { justify-content: start; }
+.assistant-examples button { max-width: 100%; height: auto; min-height: 32px; white-space: normal; }

@@ -1,60 +1,45 @@
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from '@/components/ui/card'
-import { Users, Plus } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ThemeProvider } from 'next-themes'
+import { BrowserRouter } from 'react-router-dom'
+import { PasswordSetup } from './features/session/PasswordSetup'
+import { Login } from './features/session/Login'
+import type { Session } from './features/session/api'
+import { WorkspacePortal } from './features/workspaces/WorkspacePortal'
+import './App.css'
+
+const nonceValue = document.querySelector<HTMLMetaElement>('meta[name="customerhub-csp-nonce"]')?.content
+const nonce = nonceValue && /^[a-f0-9]{32}$/.test(nonceValue) ? nonceValue : undefined
 
 function App() {
+  const [{ session, notice }, setIdentity] = useState<{ session: Session | null; notice: string }>({
+    session: null,
+    notice: '',
+  })
+
+  function endSession(previous: Session, message: string) {
+    setIdentity((current) => current.session === previous ? { session: null, notice: message } : current)
+  }
+
+  useEffect(() => {
+    if (!session) return
+    const timer = window.setTimeout(() => {
+      endSession(session, 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.')
+    }, Math.max(0, Date.parse(session.expiresAt) - Date.now()))
+    return () => window.clearTimeout(timer)
+  }, [session])
+
   return (
-    <main className="min-h-screen bg-background p-8 text-foreground">
-      <div className="mx-auto max-w-xl space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">
-            CustomerHub
-          </h1>
-
-          <p className="text-muted-foreground">
-            Foundation v0.1.0
-          </p>
-        </div>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Users className="size-5" />
-              UI Component Library
-            </CardTitle>
-
-            <CardDescription>
-              CustomerHub Design System
-            </CardDescription>
-          </CardHeader>
-
-          <CardContent className="space-y-4">
-            <Badge>Foundation Ready</Badge>
-
-            <Input placeholder="Search customers..." />
-
-            <div className="flex gap-2">
-              <Button>
-                <Plus className="size-4" />
-                Add customer
-              </Button>
-
-              <Button variant="outline">
-                Cancel
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    </main>
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem nonce={nonce}>
+      <BrowserRouter>
+        {session?.mustChangePassword ? (
+          <PasswordSetup session={session} onSessionEnd={(message) => endSession(session, message)} />
+        ) : session ? (
+          <WorkspacePortal session={session} onSessionEnd={(message) => endSession(session, message)} />
+        ) : (
+          <Login notice={notice} onLogin={(nextSession) => setIdentity({ session: nextSession, notice: '' })} />
+        )}
+      </BrowserRouter>
+    </ThemeProvider>
   )
 }
 

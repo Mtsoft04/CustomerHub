@@ -1,1 +1,25 @@
-node_modules
+node_modules/
+dist/
+.turbo/
+storybook-static/
+coverage/
+
+.env
+.env.*
+!.env.example
+
+.DS_Store
+*.log
+
+# Generated API client and local database backups
+/apps/api/src/generated/prisma/
+*.dump
+*.dump.gz
+*.backup
+*.backup.gz
+*.sql.gz
+*.pgdump
+*.pgdump.gz
+/backups/
+
+/apps/api/.storage/

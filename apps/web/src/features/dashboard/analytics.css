@@ -1,0 +1,97 @@
+.analytics {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.analytics > .hub-back, .analytics > .crm-page-heading {
+  margin-bottom: 0;
+}
+.analytics-panel {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--hub-line);
+  border-radius: 13px;
+  background: var(--hub-surface);
+}
+.analytics-panel h2 {
+  margin-bottom: 8px;
+  font-size: 17px;
+  font-weight: 650;
+}
+.analytics-muted {
+  margin: 0;
+  color: var(--hub-muted);
+  font-size: 13px;
+}
+.analytics-filter-fields,
+.analytics-metrics,
+.analytics-grid,
+.analytics-preferences {
+  display: grid;
+  gap: 12px;
+}
+.analytics-filter-fields {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.analytics-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+}
+.analytics-metrics dt {
+  margin-bottom: 6px;
+  color: var(--hub-muted);
+  font-size: 13px;
+}
+.analytics-metrics dd {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.analytics-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.analytics-wide { grid-column: 1 / -1; }
+.analytics-bars {
+  display: grid;
+  gap: 11px;
+  margin: 12px 0 0;
+}
+.analytics-bars li div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.analytics-track {
+  display: block;
+  margin-top: 4px;
+  height: 6px;
+  background: var(--hub-mint);
+  border-radius: 3px;
+}
+.analytics-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--hub-green);
+}
+.analytics-report-link {
+  margin-top: 8px;
+  color: var(--hub-green);
+}
+.analytics-preferences {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  margin: 12px 0;
+  font-size: 14px;
+}
+.analytics-preferences label { cursor: pointer; }
+.analytics-table-scroll {
+  overflow: auto;
+  margin-top: 12px;
+}
+@media (max-width: 720px) {
+  .analytics-filter-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .analytics-grid { grid-template-columns: minmax(0, 1fr); }
+  .analytics-panel { padding: 12px; }
+}

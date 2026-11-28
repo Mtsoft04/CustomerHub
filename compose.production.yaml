@@ -1,0 +1,78 @@
+# Production release surface. PostgreSQL and TLS materials are provisioned separately.
+services:
+  api:
+    image: ${CUSTOMERHUB_API_IMAGE:-customerhub-api:local}
+    build:
+      context: .
+      dockerfile: infrastructure/docker/release/Dockerfile
+      target: api
+    env_file:
+      - ${CUSTOMERHUB_API_ENV_FILE:-/dev/null}
+    environment:
+      NODE_ENV: production
+      API_HOST: 0.0.0.0
+      API_PORT: "3000"
+      TRUST_PRIVATE_PROXY: "1"
+      DATABASE_URL_FILE: /run/secrets/database-url
+    volumes:
+      - type: bind
+        source: ${CUSTOMERHUB_RUNTIME_DATABASE_URL_FILE:?Set the runtime database URL file}
+        target: /run/secrets/database-url
+        read_only: true
+      - customer_files:/data/customer-files
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 90s
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  web:
+    image: ${CUSTOMERHUB_WEB_IMAGE:-customerhub-web:local}
+    build:
+      context: .
+      dockerfile: infrastructure/docker/release/Dockerfile
+      target: web
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${CUSTOMERHUB_HTTPS_BIND:-127.0.0.1}:${CUSTOMERHUB_HTTPS_PORT:-8443}:8443"
+    volumes:
+      - type: bind
+        source: ${CUSTOMERHUB_TLS_DIRECTORY:?Set the directory with TLS fullchain.pem and privkey.pem}
+        target: /run/tls
+        read_only: true
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+
+  migrate:
+    profiles: [migration]
+    image: ${CUSTOMERHUB_MIGRATION_IMAGE:-customerhub-migration:local}
+    build:
+      context: .
+      dockerfile: infrastructure/docker/release/Dockerfile
+      target: migration
+    environment:
+      DATABASE_URL_FILE: /run/secrets/database-url
+    volumes:
+      - type: bind
+        source: ${CUSTOMERHUB_MIGRATION_DATABASE_URL_FILE:-/dev/null}
+        target: /run/secrets/database-url
+        read_only: true
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+volumes:
+  customer_files:

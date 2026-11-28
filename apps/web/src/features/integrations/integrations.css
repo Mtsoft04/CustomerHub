@@ -1,0 +1,30 @@
+.integration-center {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.integration-center > .crm-page-heading,
+.integration-center > .hub-back { margin-bottom: 0; }
+.integration-run,
+.integration-issue {
+  display: grid;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--hub-line);
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.integration-issue {
+  padding: 10px;
+  border: 1px solid var(--hub-line);
+  border-radius: 8px;
+}
+.integration-code {
+  display: block;
+  padding: 8px;
+  margin-top: 6px;
+  border-radius: 8px;
+  background: var(--hub-table-header);
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}

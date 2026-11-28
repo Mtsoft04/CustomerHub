@@ -1,3 +1,5 @@
+// @ts-expect-error: CSS side-effect import types are provided by Vite in the app build.
+import '../src/index.css';
 import type { Preview } from '@storybook/react-vite'
 
 const preview: Preview = {

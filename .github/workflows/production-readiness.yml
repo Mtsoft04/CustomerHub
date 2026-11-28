@@ -1,0 +1,65 @@
+name: Production readiness
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+        env:
+          POSTGRES_DB: customerhub_ci_test
+          POSTGRES_USER: customerhub_ci
+          POSTGRES_PASSWORD: ci-fixture-only
+        ports:
+          - 127.0.0.1:55432:5432
+        options: >-
+          --health-cmd "pg_isready -U customerhub_ci -d customerhub_ci_test"
+          --health-interval 5s --health-timeout 3s --health-retries 15
+    env:
+      TEST_DATABASE_URL: postgresql://customerhub_ci:ci-fixture-only@127.0.0.1:55432/customerhub_ci_test
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 26.10.0
+      - run: npm install --global pnpm@12.23.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @customerhub/api lint && pnpm --filter web lint
+      - run: node scripts/customerhub-test-db.mjs
+      - name: Verify migrated schema matches Prisma
+        run: |
+          NODE_ENV=test DATABASE_URL="$TEST_DATABASE_URL" pnpm --filter @customerhub/api exec prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+      - run: pnpm --filter web build
+      - run: pnpm --filter web exec playwright install --with-deps chromium
+      - name: Test browser against isolated PostgreSQL
+        run: |
+          pnpm --filter web preview --host 127.0.0.1 --port 4178 --strictPort > "$RUNNER_TEMP/vite.log" 2>&1 &
+          preview=$!
+          trap 'kill "$preview" 2>/dev/null || true' EXIT
+          curl --retry 25 --retry-connrefused --retry-delay 1 --fail --silent --output /dev/null http://127.0.0.1:4178/
+          WEB_TEST_URL=http://127.0.0.1:4178 node scripts/customerhub-browser-test.mjs
+
+  package-images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Build API, web and migration images
+        env:
+          CUSTOMERHUB_RUNTIME_DATABASE_URL_FILE: /dev/null
+          CUSTOMERHUB_TLS_DIRECTORY: /tmp
+        run: docker compose -p customerhub-ci -f compose.production.yaml --profile migration build

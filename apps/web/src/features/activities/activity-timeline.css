@@ -1,0 +1,123 @@
+.crm-detail-tabs {
+  min-height: 46px;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.crm-detail-tabs button {
+  flex: 0 0 auto;
+  min-height: 42px;
+  padding-inline: 10px;
+  color: var(--hub-muted);
+}
+
+.crm-detail-tabs button[data-active] {
+  color: var(--hub-green);
+}
+
+.crm-detail-tabs button::after {
+  background: var(--hub-green);
+}
+
+.activity-filter {
+  width: min(100%, 235px);
+  margin-bottom: 17px;
+}
+
+.activity-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 72px;
+  padding: 12px;
+  border: 1px dashed var(--hub-line);
+  border-radius: 10px;
+  color: var(--hub-muted);
+}
+
+.activity-empty svg {
+  flex-shrink: 0;
+  color: var(--hub-green);
+}
+
+.activity-entry {
+  display: grid;
+  position: relative;
+  grid-template-columns: 39px minmax(0, 1fr);
+  column-gap: 13px;
+  padding-block: 15px;
+}
+
+.activity-entry + .activity-entry {
+  border-top: 1px solid var(--hub-line);
+}
+
+.activity-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #f2ede0;
+  color: #5c491e;
+}
+
+.activity-icon[data-type='CALL'],
+.activity-type[data-type='CALL'] {
+  background: var(--hub-mint);
+  color: var(--hub-green);
+}
+
+.activity-icon[data-type='EMAIL'],
+.activity-type[data-type='EMAIL'] {
+  background: #eaf0f6;
+  color: #304f6d;
+}
+
+.activity-icon[data-type='MEETING'],
+.activity-type[data-type='MEETING'] {
+  background: #eeeaf5;
+  color: #594574;
+}
+
+.activity-entry-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.activity-entry-heading > div:first-child {
+  flex: 1 1 130px;
+  min-width: 0;
+}
+
+.activity-type {
+  border-color: transparent;
+  background: #f2ede0;
+  color: #5c491e;
+}
+
+.activity-entry h3 {
+  margin-top: 5px;
+  color: var(--hub-ink);
+  font-size: 16px;
+  font-weight: 660;
+  overflow-wrap: anywhere;
+}
+
+.activity-meta {
+  margin-top: 4px;
+  color: var(--hub-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.activity-notes {
+  margin-top: 10px;
+  color: var(--hub-ink);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
